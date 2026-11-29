@@ -8,6 +8,7 @@ Pages statiques pour App Store Connect / Play Console.
 |---|---|
 | `support.html` | **URL de l’assistance** (point d’entrée) |
 | `privacy.html` | **URL de la Politique de confidentialité** (point d’entrée) |
+| `terms.html` | **Terms of Service** (Play Console trader / App content) |
 | `index.html` | Hub (legal + lien guide) |
 | `guide/index.html` | Guide utilisateur (16 langues) + captures |
 | `guide/assets/{locale}/` | Captures UI (home/create/waiting/join/library/license) |
@@ -26,6 +27,7 @@ Langues : `en`, `de`, `el`, `es`, `fr`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `pt_
 
 - Persistance : `localStorage` (`vw_legal_lang`)
 - Lien direct : `privacy.html?lang=fr`, `support.html?lang=ja`, etc.
+- Store banner Play : ajoute `store=play` (ex. `support.html?store=play` ou `support.html?lang=fr&store=play`).
 
 Le contenu anglais reste dans le HTML (fallback sans JS).
 
@@ -64,3 +66,6 @@ Si tu actives Pages sur `ViewWeave-v2` avec dossier `/docs` :
 (Settings → Pages → Branch `main` → folder `/docs`.)
 
 Colle ces URLs dans App Store Connect → Confidentialité / fiche version.
+
+Pour **Google Play** (compte développeur + créer l’app) : voir [`docs/PLAY_STORE_SETUP.md`](../PLAY_STORE_SETUP.md).  
+Pour **App Store** (Apple Developer + App Store Connect) : voir [`docs/APP_STORE_SETUP.md`](../APP_STORE_SETUP.md).

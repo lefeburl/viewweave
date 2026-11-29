@@ -131,6 +131,119 @@ ul { padding-left: 1.2rem; }
 
 .card strong { color: var(--text); }
 
+.qr-showcase {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.store-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #15151d;
+}
+
+.store-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.store-top-mirror {
+  justify-content: space-between;
+}
+
+.store-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.store-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.store-logo {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+}
+
+.qr-code {
+  display: block;
+  width: 140px;
+  height: auto;
+  margin: 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.store-help {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--mist);
+  text-align: left;
+}
+
+.qr-link-wrap {
+  width: 100%;
+  text-align: center;
+}
+
+.store-download {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: var(--mist);
+}
+
+.qr-link {
+  margin: 0;
+  max-width: 100%;
+}
+
+.qr-link a {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
+  font-size: 0.88rem;
+}
+
+@media (min-width: 820px) {
+  .qr-showcase {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .store-top,
+  .store-top-mirror {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .store-logo-wrap,
+  .store-help {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .qr-code {
+    width: min(180px, 100%);
+  }
+}
+
 .email {
   font-size: 1.05rem;
   word-break: break-all;

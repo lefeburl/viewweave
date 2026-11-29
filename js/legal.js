@@ -2,6 +2,7 @@
 (function () {
   const STORAGE_KEY = "vw_legal_lang";
   const DEFAULT_LANG = "en";
+  const DEFAULT_STORE = "apple";
 
   function pageKind() {
     const path = location.pathname.replace(/\\/g, "/");
@@ -33,6 +34,19 @@
       if (stored && ids.includes(stored)) return stored;
     } catch (_) {}
     return DEFAULT_LANG;
+  }
+
+  function resolveStore() {
+    const params = new URLSearchParams(location.search);
+    const fromQuery = (params.get("store") || "").toLowerCase();
+    if (fromQuery === "play" || fromQuery === "google") return "play";
+    if (fromQuery === "apple" || fromQuery === "asc") return "apple";
+    const ref = (document.referrer || "").toLowerCase();
+    if (ref.includes("play.google.com")) return "play";
+    if (ref.includes("apps.apple.com") || ref.includes("appstoreconnect.apple.com")) {
+      return "apple";
+    }
+    return DEFAULT_STORE;
   }
 
   function setLang(lang) {
@@ -92,7 +106,18 @@
     return pathOnly + "?lang=" + encodeURIComponent(lang) + hash;
   }
 
-  function rewriteNavLinks(lang) {
+  function withLangAndStore(href, lang, store) {
+    const pathOnly = href.split("?")[0].split("#")[0];
+    const hashIdx = href.indexOf("#");
+    const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+    const params = new URLSearchParams();
+    if (lang !== DEFAULT_LANG) params.set("lang", lang);
+    if (store === "play") params.set("store", "play");
+    const q = params.toString();
+    return q ? pathOnly + "?" + q + hash : pathOnly + hash;
+  }
+
+  function rewriteNavLinks(lang, store) {
     document.querySelectorAll("a[href]").forEach((a) => {
       const raw = a.getAttribute("href");
       if (!raw || raw.startsWith("mailto:") || raw.startsWith("http")) return;
@@ -103,7 +128,7 @@
       ) {
         return;
       }
-      a.setAttribute("href", withLang(pathOnly, lang));
+      a.setAttribute("href", withLangAndStore(pathOnly, lang, store));
     });
   }
 
@@ -131,13 +156,21 @@
     return HEADER_LOCALES[lang] || "en";
   }
 
-  function applyStoreBanner(lang) {
+  function applyStoreBanner(lang, store) {
     const img = document.getElementById("store-banner-img");
     if (!img) return;
-    const code = headerAssetLang(lang);
-    const file = "asc_header_" + code + "_3840x1646.jpg";
-    const base = inGuideDir() ? "../headers/" : "headers/";
-    const next = base + file;
+    let next = "";
+    if (store === "play") {
+      // Reuse Play feature graphic as legal-page banner.
+      next = inGuideDir()
+          ? "../../guide/assets/store_screenshots/play_feature_1024x500.jpg"
+          : "../guide/assets/store_screenshots/play_feature_1024x500.jpg";
+    } else {
+      const code = headerAssetLang(lang);
+      const file = "asc_header_" + code + "_3840x1646.jpg";
+      const base = inGuideDir() ? "../headers/" : "headers/";
+      next = base + file;
+    }
     if (img.getAttribute("src") !== next) img.setAttribute("src", next);
   }
 
@@ -154,7 +187,7 @@
       document.title = "ViewWeave — " + ui.index_h1;
     }
 
-    applyStoreBanner(lang);
+    applyStoreBanner(lang, resolveStore());
 
     setText("lang-label", ui.lang_label || "Language");
     setText("nav-home", ui.nav_home || "Home");
@@ -167,7 +200,7 @@
     setText("footer-guide", ui.nav_guide || "Guide");
     setText("index-guide-strong", ui.index_guide_strong || "Guide:");
 
-    rewriteNavLinks(lang);
+    rewriteNavLinks(lang, resolveStore());
   }
 
   function applyIndex(pack) {
