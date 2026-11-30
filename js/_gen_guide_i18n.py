@@ -23,6 +23,20 @@ def img(src: str, alt: str) -> str:
     )
 
 
+def shot_pair(left_src: str, left_cap: str, right_src: str, right_cap: str) -> str:
+    """Side-by-side screenshots (left/right may use __LANG__ paths)."""
+    return (
+        '<div class="guide-shot-pair">'
+        f'<figure><img class="guide-shot" src="assets/__LANG__/{left_src}" '
+        f'alt="{left_cap}" loading="lazy" />'
+        f"<figcaption>{left_cap}</figcaption></figure>"
+        f'<figure><img class="guide-shot" src="assets/__LANG__/{right_src}" '
+        f'alt="{right_cap}" loading="lazy" />'
+        f"<figcaption>{right_cap}</figcaption></figure>"
+        "</div>"
+    )
+
+
 def table(headers: list[str], rows: list[list[str]]) -> str:
     th = "".join(f"<th>{h}</th>" for h in headers)
     body = "".join(
@@ -93,7 +107,7 @@ def build_from_strings(S: dict) -> dict:
                 ],
             )
             + f"<h3>{S['s3_create']}</h3>"
-            + img("02_create.png", S["alt_new"])
+            + img("02_create.png", S.get("alt_create", S.get("cap_create_ios", "New session")))
             + table(
                 [S["h_control"], S["h_role"], S["h_usecase"]],
                 [
@@ -111,7 +125,6 @@ def build_from_strings(S: dict) -> dict:
             + table(
                 [S["h_action"], S["h_role"], S["h_usecase"]],
                 [
-                    [f"<strong>{S['hotspot']}</strong> <em>(Android)</em>", S["hotspot_role"], S["hotspot_use"]],
                     [f"<strong>{S['scan_qr']}</strong>", S["scan_qr_role"], S["scan_qr_use"]],
                     [f"<strong>{S['ip_link']}</strong> + <strong>{S['join']}</strong>", S["ip_link_role"], S["ip_link_use"]],
                 ],
@@ -136,8 +149,14 @@ def build_from_strings(S: dict) -> dict:
         section(
             "s5",
             S["s5_t"],
-            img("03_waiting.png", S["alt_waiting"])
+            shot_pair(
+                "03_waiting.png",
+                S.get("cap_waiting_ios", S["alt_waiting"]),
+                "03_waiting_android.png",
+                S.get("cap_waiting_android", S.get("cap_create_android", "Android")),
+            )
             + f"<p>{S['s5_p']}</p>"
+            + f"<p>{S.get('s5_waiting_note', S.get('s3_create_android_note', ''))}</p>"
             + table(
                 [S["h_control"], S["h_role"], S["h_usecase"]],
                 [

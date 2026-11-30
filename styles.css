@@ -290,6 +290,35 @@ body.guide-page .store-banner img {
   margin: 12px 0 16px;
 }
 
+.guide-shot-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.guide-shot-pair figure {
+  margin: 0;
+}
+
+.guide-shot-pair .guide-shot {
+  width: 100%;
+  margin: 0 0 8px;
+}
+
+.guide-shot-pair figcaption {
+  font-size: 0.82rem;
+  color: var(--mist);
+  text-align: center;
+  line-height: 1.35;
+}
+
+@media (max-width: 560px) {
+  .guide-shot-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
 .video-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
