@@ -10,6 +10,14 @@
       return "guide";
     }
     const leaf = (path.split("/").pop() || "index.html").toLowerCase();
+    if (leaf.startsWith("mode-mosaic")) return "mode-mosaic";
+    if (leaf.startsWith("mode-session")) return "mode-session";
+    if (leaf.startsWith("mode-cuts")) return "mode-cuts";
+    if (leaf.startsWith("icons-capture")) return "icons-capture";
+    if (leaf.startsWith("icons-edit")) return "icons-edit";
+    if (leaf.startsWith("library")) return "library";
+    if (leaf.startsWith("wifi-android")) return "wifi-android";
+    if (leaf.startsWith("wifi-iphone")) return "wifi-iphone";
     if (leaf.startsWith("privacy")) return "privacy";
     if (leaf.startsWith("support")) return "support";
     if (leaf.startsWith("guide")) return "guide";
@@ -17,7 +25,8 @@
   }
 
   function inGuideDir() {
-    return pageKind() === "guide";
+    const path = location.pathname.replace(/\\/g, "/");
+    return /\/guide\//i.test(path) || pageKind() === "guide";
   }
 
   function availableIds() {
@@ -123,7 +132,7 @@
       if (!raw || raw.startsWith("mailto:") || raw.startsWith("http")) return;
       const pathOnly = raw.split("?")[0].split("#")[0];
       if (
-        !/(^|\/)(index|privacy|support)\.html$/.test(pathOnly) &&
+        !/(^|\/)(index|privacy|support|wifi-android|wifi-iphone|icons-capture|icons-edit|mode-mosaic|mode-session|mode-cuts|library)\.html$/.test(pathOnly) &&
         !/(^|\/)guide\/index\.html$/.test(pathOnly)
       ) {
         return;
@@ -177,7 +186,31 @@
   function applyChrome(pack, lang, guide) {
     const ui = pack.ui || {};
     const kind = pageKind();
-    if (kind === "guide" && guide && guide.h1) {
+    const modeKind = kind.indexOf("mode-") === 0 ? kind.slice(5) : "";
+    const modePack = modeKind && window.VW_MODE_I18N
+      ? ((window.VW_MODE_I18N[lang] || window.VW_MODE_I18N.en || {})[modeKind] || null)
+      : null;
+    const iconKind = kind === "icons-capture" ? "capture" : kind === "icons-edit" ? "edit" : "";
+    const iconPack = iconKind && window.VW_ICON_I18N
+      ? (window.VW_ICON_I18N[lang] || window.VW_ICON_I18N.en || {})[iconKind]
+      : null;
+    const wifiKind = kind === "wifi-android" || kind === "wifi-iphone" ? kind.slice(5) : "";
+    const wifiPack = wifiKind && window.VW_WIFI_I18N
+      ? (window.VW_WIFI_I18N[lang] || window.VW_WIFI_I18N.en || {})[wifiKind]
+      : null;
+    const libraryPack =
+      kind === "library" && window.VW_LIBRARY_I18N
+        ? (window.VW_LIBRARY_I18N[lang] || window.VW_LIBRARY_I18N.en || {})
+        : null;
+    if (modePack && modePack.h1) {
+      document.title = "ViewWeave — " + modePack.h1;
+    } else if (iconPack && iconPack.h1) {
+      document.title = "ViewWeave — " + iconPack.h1;
+    } else if (wifiPack && wifiPack.h1) {
+      document.title = "ViewWeave — " + wifiPack.h1;
+    } else if (libraryPack && libraryPack.h1) {
+      document.title = "ViewWeave — " + libraryPack.h1;
+    } else if (kind === "guide" && guide && guide.h1) {
       document.title = "ViewWeave — " + guide.h1;
     } else if (kind === "privacy" && pack.privacy && pack.privacy.h1) {
       document.title = "ViewWeave — " + pack.privacy.h1;
@@ -413,6 +446,258 @@
     }
   }
 
+  function applyWifi(kind, lang) {
+    const which = kind === "wifi-android" ? "android" : "iphone";
+    const other = which === "android" ? "iphone" : "android";
+    const all = window.VW_WIFI_I18N || {};
+    const pack = (all[lang] || all.en || {})[which] || {};
+    const otherPack = (all[lang] || all.en || {})[other] || {};
+    const guide = guidePack(lang);
+    setText("page-tag", guide.tag || "");
+    setText("wifi-h1", pack.h1 || "");
+    setText("wifi-lead", pack.lead || "");
+    setText("wifi-other", otherPack.h1 || "");
+    const body = document.getElementById("wifi-body");
+    if (!body) return;
+    body.innerHTML = "";
+    function appendShot(file, alt, capText) {
+      if (!file) return;
+      const fig = document.createElement("figure");
+      const img = document.createElement("img");
+      img.className = "guide-shot";
+      img.alt = alt || "";
+      img.loading = "lazy";
+      img.src = "assets/" + guideShotLang(lang) + "/" + file;
+      const cap = document.createElement("figcaption");
+      cap.textContent = capText || "";
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      body.appendChild(fig);
+    }
+    appendShot(pack.shot, pack.shot_alt, pack.shot_cap);
+    const ol = document.createElement("ol");
+    (pack.steps || []).forEach((step) => {
+      const li = document.createElement("li");
+      li.textContent = step;
+      ol.appendChild(li);
+    });
+    body.appendChild(ol);
+    appendShot(pack.shot2, pack.shot2_alt, pack.shot2_cap);
+    if (pack.callout) {
+      const p = document.createElement("p");
+      p.className = "guide-callout";
+      p.textContent = pack.callout;
+      body.appendChild(p);
+    }
+  }
+
+  function applyLibrary(lang) {
+    const pack =
+      (window.VW_LIBRARY_I18N || {})[lang] ||
+      (window.VW_LIBRARY_I18N || {}).en ||
+      {};
+    const guide = guidePack(lang);
+    setText("page-tag", guide.tag || "");
+    setText("topic-h1", pack.h1 || "");
+    setText("topic-lead", pack.lead || "");
+    setText("nav-library-guide", pack.nav_guide || "");
+    const body = document.getElementById("topic-body");
+    if (!body) return;
+    body.innerHTML = "";
+    if (pack.shot) {
+      const fig = document.createElement("figure");
+      const img = document.createElement("img");
+      img.className = "guide-shot";
+      img.alt = pack.shot_alt || "";
+      img.loading = "lazy";
+      img.src = "assets/" + guideShotLang(lang) + "/" + pack.shot;
+      const cap = document.createElement("figcaption");
+      cap.textContent = pack.shot_cap || "";
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      body.appendChild(fig);
+    }
+    (pack.paras || []).forEach((text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      body.appendChild(p);
+    });
+    if (pack.rows && pack.rows.length) {
+      const table = document.createElement("table");
+      table.className = "guide-table";
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      (pack.headers || []).forEach((h) => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tb = document.createElement("tbody");
+      pack.rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        row.forEach((cell, i) => {
+          const td = document.createElement("td");
+          if (i === 0) {
+            const strong = document.createElement("strong");
+            strong.textContent = cell;
+            td.appendChild(strong);
+          } else {
+            td.textContent = cell;
+          }
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb);
+      body.appendChild(table);
+    }
+    if (pack.callout) {
+      const p = document.createElement("p");
+      p.className = "guide-callout";
+      p.textContent = pack.callout;
+      body.appendChild(p);
+    }
+  }
+
+  function applyMode(kind, lang) {
+    const which = kind.slice(5);
+    const all = (window.VW_MODE_I18N || {})[lang] || (window.VW_MODE_I18N || {}).en || {};
+    const pack = all[which] || {};
+    const guide = guidePack(lang);
+    const icons = ((window.VW_ICON_I18N || {})[lang] || (window.VW_ICON_I18N || {}).en || {}).edit || {};
+    setText("page-tag", guide.tag || "");
+    setText("topic-h1", pack.h1 || "");
+    setText("topic-lead", pack.lead || "");
+    ["mosaic", "session", "cuts"].forEach((id) => {
+      setText("nav-mode-" + id, (all[id] || {}).h1 || id);
+    });
+    setText("nav-mode-icons", icons.h1 || "");
+    const body = document.getElementById("topic-body");
+    if (!body) return;
+    body.innerHTML = "";
+    if (pack.shot) {
+      const fig = document.createElement("figure");
+      const img = document.createElement("img");
+      img.className = "guide-shot";
+      img.alt = pack.shot_alt || "";
+      img.loading = "lazy";
+      img.src = "assets/" + guideShotLang(lang) + "/" + pack.shot;
+      const cap = document.createElement("figcaption");
+      cap.textContent = pack.shot_cap || "";
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      body.appendChild(fig);
+    }
+    (pack.paras || []).forEach((text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      body.appendChild(p);
+    });
+    if (pack.rows && pack.rows.length) {
+      const table = document.createElement("table");
+      table.className = "guide-table";
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      (pack.headers || []).forEach((h) => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tb = document.createElement("tbody");
+      pack.rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        row.forEach((cell, i) => {
+          const td = document.createElement("td");
+          if (i === 0) {
+            const strong = document.createElement("strong");
+            strong.textContent = cell;
+            td.appendChild(strong);
+          } else {
+            td.textContent = cell;
+          }
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb);
+      body.appendChild(table);
+    }
+    if (pack.callout) {
+      const p = document.createElement("p");
+      p.className = "guide-callout";
+      p.textContent = pack.callout;
+      body.appendChild(p);
+    }
+  }
+
+  function applyIcons(kind, lang) {
+    const which = kind === "icons-capture" ? "capture" : "edit";
+    const other = which === "capture" ? "edit" : "capture";
+    const all = window.VW_ICON_I18N || {};
+    const pack = (all[lang] || all.en || {})[which] || {};
+    const otherPack = (all[lang] || all.en || {})[other] || {};
+    const guide = guidePack(lang);
+    setText("page-tag", guide.tag || "");
+    setText("topic-h1", pack.h1 || "");
+    setText("topic-lead", pack.lead || "");
+    setText("topic-other", otherPack.h1 || "");
+    const body = document.getElementById("topic-body");
+    if (!body) return;
+    body.innerHTML = "";
+    if (pack.shot) {
+      const fig = document.createElement("figure");
+      const img = document.createElement("img");
+      img.className = "guide-shot";
+      img.alt = pack.shot_alt || "";
+      img.loading = "lazy";
+      img.src = "assets/" + guideShotLang(lang) + "/" + pack.shot;
+      const cap = document.createElement("figcaption");
+      cap.textContent = pack.shot_cap || "";
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      body.appendChild(fig);
+    }
+    const table = document.createElement("table");
+    table.className = "guide-table";
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    (pack.headers || []).forEach((h) => {
+      const th = document.createElement("th");
+      th.textContent = h;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    const tb = document.createElement("tbody");
+    (pack.rows || []).forEach((row) => {
+      const tr = document.createElement("tr");
+      row.forEach((cell, i) => {
+        const td = document.createElement("td");
+        if (i === 0) {
+          const strong = document.createElement("strong");
+          strong.textContent = cell;
+          td.appendChild(strong);
+        } else {
+          td.textContent = cell;
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    body.appendChild(table);
+    if (pack.callout) {
+      const p = document.createElement("p");
+      p.className = "guide-callout";
+      p.textContent = pack.callout;
+      body.appendChild(p);
+    }
+  }
+
   function apply(lang) {
     const pack = t(lang);
     const guide = guidePack(lang);
@@ -422,7 +707,12 @@
     if (kind === "privacy") applyPrivacy(pack);
     else if (kind === "support") applySupport(pack);
     else if (kind === "guide") applyGuide(guide, lang);
+    else if (kind === "wifi-android" || kind === "wifi-iphone") applyWifi(kind, lang);
+    else if (kind === "library") applyLibrary(lang);
+    else if (kind === "icons-capture" || kind === "icons-edit") applyIcons(kind, lang);
+    else if (kind.indexOf("mode-") === 0) applyMode(kind, lang);
     else applyIndex(pack);
+    rewriteNavLinks(lang, resolveStore());
     document.documentElement.lang =
       lang === "pt_BR" ? "pt-BR" : lang === "zh_TW" ? "zh-Hant" : lang;
   }

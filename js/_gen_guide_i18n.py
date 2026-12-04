@@ -156,7 +156,13 @@ def build_from_strings(S: dict) -> dict:
                 S.get("cap_waiting_android", S.get("cap_create_android", "Android")),
             )
             + f"<p>{S['s5_p']}</p>"
-            + f"<p>{S.get('s5_waiting_note', S.get('s3_create_android_note', ''))}</p>"
+            + (
+                '<p><a href="wifi-android.html">'
+                + S.get("wifi_android_link", "Create the Wi‑Fi on Android")
+                + '</a><br><a href="wifi-iphone.html">'
+                + S.get("wifi_iphone_link", "Create the Wi‑Fi on iPhone")
+                + "</a></p>"
+            )
             + table(
                 [S["h_control"], S["h_role"], S["h_usecase"]],
                 [
@@ -175,7 +181,10 @@ def build_from_strings(S: dict) -> dict:
         section(
             "s6",
             S["s6_t"],
-            f"<h3>{S['s6_master']}</h3>"
+            '<p><a href="icons-capture.html">'
+            + S.get("icon_capture_link", "Capture icons")
+            + "</a></p>"
+            + f"<h3>{S['s6_master']}</h3>"
             + table(
                 [S["h_control"], S["h_who"], S["h_role"]],
                 [
@@ -222,7 +231,10 @@ def build_from_strings(S: dict) -> dict:
         section(
             "s8",
             S["s8_t"],
-            img("05_library.png", S["alt_lib"])
+            '<p><a href="library.html">'
+            + S.get("library_detail_link", "Library in detail")
+            + "</a></p>"
+            + img("05_library.png", S["alt_lib"])
             + table(
                 [S["h_action"], S["h_role"], S["h_usecase"]],
                 [
@@ -239,7 +251,21 @@ def build_from_strings(S: dict) -> dict:
         section(
             "s9",
             S["s9_t"],
-            f"<p>{S['s9_intro']}</p>"
+            '<p><a href="icons-edit.html">'
+            + S.get("icon_edit_link", "Montage icons")
+            + "</a>"
+            + ' · <a href="mode-mosaic.html">'
+            + S.get("mode_mosaic_link", "Mosaic")
+            + "</a>"
+            + ' · <a href="mode-session.html">'
+            + S.get("mode_session_link", "Session")
+            + "</a>"
+            + ' · <a href="mode-cuts.html">'
+            + S.get("mode_cuts_link", "Cuts")
+            + "</a></p>"
+            + (f"<p>{S['s9_per_take']}</p>" if S.get("s9_per_take") else "")
+            + (f"<p>{S['s9_cuts_free']}</p>" if S.get("s9_cuts_free") else "")
+            + f"<p>{S['s9_intro']}</p>"
             + f"<h3>{S['s9_mosaic']}</h3>"
             + img("07_mosaic.png", S.get("alt_mosaic", "Mosaic"))
             + f"<p>{S['s9_mosaic_p']}</p>"
@@ -273,7 +299,19 @@ def build_from_strings(S: dict) -> dict:
         section(
             "s10",
             S["s10_t"],
-            table(
+            shot_pair(
+                "11_display_one.png",
+                S.get(
+                    "cap_display_one",
+                    "One phone. Display Setup frames that single video. The Stack menu is hidden.",
+                ),
+                "11_display_many.png",
+                S.get(
+                    "cap_display_many",
+                    "Three phones, Gravitrax. Every camera of the take is packed. Three cameras open as an L.",
+                ),
+            )
+            + table(
                 [S["h_setting"], S["h_role"]],
                 [
                     [f"<strong>Stack</strong>", S["stack_role"]],
