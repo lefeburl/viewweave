@@ -281,6 +281,16 @@ body.guide-page .store-banner img {
 .toc a { text-decoration: none; }
 .toc a:hover { text-decoration: underline; }
 
+.guide-page figure {
+  margin: 0 0 16px;
+}
+
+.guide-page figcaption {
+  color: var(--mist);
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+
 .guide-shot {
   display: block;
   max-width: 100%;
